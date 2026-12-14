@@ -3855,11 +3855,18 @@ FMT_CONSTEXPR20 auto write_significand(OutputIt out, T significand,
 
 // Numbers with exponents greater or equal to the returned value will use
 // the exponential notation.
-template <typename T> FMT_CONSTEVAL auto exp_upper() -> int {
+template <typename T> constexpr auto exp_upper() -> int {
   return std::numeric_limits<T>::digits10 != 0
              ? min_of(16, std::numeric_limits<T>::digits10 + 1)
              : 16;
 }
+// So does the zmij output that "{}" writes.
+static_assert(exp_upper<float>() ==
+                  zmij::detail::float_traits<float>::max_fixed_dec_exp + 1,
+              "");
+static_assert(exp_upper<double>() ==
+                  zmij::detail::float_traits<double>::max_fixed_dec_exp + 1,
+              "");
 
 // Use the fixed notation if the exponent is in [-4, exp_upper),
 // e.g. 0.0001 instead of 1e-04. Otherwise use the exponent notation.
@@ -4621,7 +4628,7 @@ FMT_CONSTEXPR20 auto write(OutputIt out, T value, format_specs specs,
     if (specs.width != 0) --specs.width;
   }
 
-  const int exp_upper = detail::exp_upper<T>();
+  constexpr int exp_upper = detail::exp_upper<T>();
   int precision = specs.precision;
   if (precision < 0) {
     if (specs.type() != presentation_type::none) {
